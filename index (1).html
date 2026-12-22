@@ -1,0 +1,456 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tagalog Quest</title><meta name="claude:search" content="Tagalog Quest is a game for learning conversational Filipino. It has a lesson path, grammar and slang exercises, pronunciation, flagged review and a chat practice mode with AI feedback.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body,button,input,select,svg text{font-family:'Space Grotesk',system-ui,sans-serif}
+body{margin:0;background:#121417 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='120'%3E%3Cpath d='M0 0L208 120M0 120L208 0' stroke='%23ffffff' stroke-opacity='.04' fill='none'/%3E%3C/svg%3E");color:#fff;font-family:'Space Grotesk',ui-rounded,system-ui,sans-serif}
+header{position:sticky;top:12px;z-index:2;max-width:340px;margin:12px auto;padding:12px 22px;border-radius:16px;background:#2dd4bf;box-shadow:0 5px 0 #1fa897;display:flex;justify-content:space-between;font-weight:700;font-size:20px}
+header small{display:block;font-size:13px;color:#9aa1ad;font-weight:700}
+.body,.go g{transition:transform .15s ease-out,filter .15s}
+.tile:not(.locked):hover .body{transform:translateY(-4px)}
+.tile:not(.locked):active .body{transform:translateY(3px);transition-duration:.05s}
+.go:hover g{}.go:active g{transform:translateY(4px)}
+.pop{animation:in .22s cubic-bezier(.3,1.5,.6,1);transform-box:fill-box;transform-origin:top}
+@keyframes in{from{transform:scale(.85);opacity:0}}
+.shake .body{animation:no .3s}@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+svg{display:block;width:100%;max-width:520px;margin:auto;overflow:visible}
+g.tile{cursor:pointer;outline:none}g.tile:focus-visible .ring{stroke:#ffb020}
+g.locked{cursor:default}
+.pop{cursor:default}.pop text{text-anchor:middle;font-weight:700}
+.go{cursor:pointer;outline:none}.go:focus-visible rect{stroke:#ffb020;stroke-width:3}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#121417;border-top:2px solid #2c313a}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;padding:6px;border:2px solid transparent;border-radius:12px;background:none;color:#dce6ec;font:700 12px 'Space Grotesk',system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .15s}
+nav button:hover{background:#1c1f24;transform:translateY(-2px)}nav button:active{transform:translateY(2px)}
+nav button[aria-current]{border-color:#1fa897;background:#1c2a2a;color:#7fe7da}
+nav svg{width:28px;height:28px;margin:0}
+body{padding-bottom:90px}
+.page{max-width:340px;margin:40px auto;text-align:center;padding:0 20px}
+@media(min-width:800px){body{padding:0 0 0 220px}nav{top:0;right:auto;width:220px;box-sizing:border-box;flex-direction:column;justify-content:flex-start;gap:8px;padding:24px 14px;border-top:0;border-right:2px solid #2c313a}nav button{flex-direction:row;gap:12px;font-size:16px;padding:10px 12px}}
+header[hidden]{display:none}
+#play{position:fixed;inset:0;z-index:5;overflow:auto;background:#121417}#play[hidden]{display:none}
+.box{max-width:560px;margin:auto;padding:16px}.top{display:flex;align-items:center;gap:12px}progress{flex:1;height:14px;accent-color:#2dd4bf}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;align-items:center}.line{min-height:60px;border-bottom:2px solid #2c313a}
+button{font-family:inherit}.tile-w,.ghost,#quit{min-height:46px;padding:8px 16px;border:2px solid #2c313a;border-bottom-width:4px;border-radius:14px;background:#121417;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.tile-w:hover:enabled,.ghost:hover{background:#1c1f24}.tile-w:active:enabled{transform:translateY(2px)}.tile-w:disabled{opacity:.3}[aria-pressed=true]{border-color:#2dd4bf;background:#1c2a2a}
+.btn{min-height:48px;padding:10px 28px;border:0;border-radius:14px;background:#2dd4bf;box-shadow:0 4px 0 #1fa897;color:#fff;font-weight:700;font-size:17px;cursor:pointer}.btn:active{transform:translateY(3px);box-shadow:none}
+input{width:100%;box-sizing:border-box;padding:16px;border-radius:14px;border:2px solid #2c313a;background:#1c1f24;color:#fff;font:700 18px 'Space Grotesk',system-ui}
+.pairs{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);grid-auto-flow:column;gap:12px;margin:14px 0}.pairs div{display:contents}.pairs .tile-w{min-height:66px;min-width:0;line-height:1.25}.good{color:#2dd4bf}.bad{color:#ff6b6b}
+body:has(#play:not([hidden])){overflow:hidden}
+.tile-w.hit,.tile-w.hit:disabled,.yes{border-color:#2dd4bf!important;background:#143330!important}
+.tile-w.hit{animation:pop .4s,fade .3s .5s forwards}
+.yes{animation:pop .4s}.no{border-color:#ff4b4b!important;background:#3b1f25!important;animation:wob .4s}
+#fb>*{animation:rise .3s backwards}
+@keyframes pop{40%{transform:scale(1.07)}}@keyframes wob{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes fade{to{opacity:.35}}
+header{color:#06231f}.btn{color:#06231f}
+nav button{min-width:0;flex:1;font-size:11px;padding:6px 2px}@media(min-width:800px){nav button{flex:0;font-size:16px}}
+.page{max-width:560px;text-align:left;overflow-wrap:anywhere}details{border:2px solid #2c313a;border-radius:14px;padding:10px 14px;margin:8px 0}select{font:inherit;padding:8px;background:#1c1f24;color:#fff;border-radius:10px}
+.chat{display:flex;flex-direction:column;gap:8px}.bub{align-self:flex-start;max-width:85%;background:#1c1f24;padding:12px 16px;border-radius:18px;animation:rise .25s}.bub.me{align-self:flex-end;background:#1fa897}.w{cursor:pointer}
+.card text{text-anchor:middle;font-weight:700}.card:not(.locked){cursor:pointer;outline:none}.card:not(.locked):hover text{text-decoration:underline}.card:focus-visible rect{stroke:#2dd4bf;stroke-width:4}
+header{background:#1c1f24;color:#fff;box-shadow:none}.bub.me{background:#1f7a70}nav button[aria-current] path{fill:#2dd4bf}
+.br{cursor:pointer;outline:none;animation:rise .25s backwards}.br:hover .body{transform:translateY(-3px)}.br:active .body{transform:translateY(3px)}.br:focus-visible ellipse{stroke:#2dd4bf;stroke-width:4}
+.load{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}.load i{width:84px;height:48px;border-radius:50%;background:#2dd4bf;box-shadow:0 10px 0 #1fa897;margin-bottom:26px;animation:hop .45s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-18px)}}
+</style></head><body>
+<header><div><small>Level</small><span id="lvl"></span></div><div><small>Courses</small><span id="done"></span></div><div><small>XP</small><span id="xp"></span></div><div><small>Streak</small><span id="st"></span></div></header>
+<main id="path"></main>
+<main id="page" class="page" hidden></main>
+<div id="play" hidden></div>
+<nav aria-label="Main menu"></nav>
+<script>
+const TQPath={render(el,lessons,current,onStart){
+ const S=Math.tan(Math.PI/6),W=72,H=W*S,D=15,GAP=200,n=lessons.length;
+ const height=(n-1)*GAP+290, pos=lessons.map((_,i)=>({x:i%2?262:128,y:height-190-i*GAP}));
+ const pts=a=>a.map(p=>p.join(',')).join(' ');
+ const rhomb=(x,y,w)=>pts([[x,y-w*S],[x+w,y],[x,y+w*S],[x-w,y]]);
+ const round=(a,r=11)=>a.map((p,i)=>{const t=q=>{const dx=q[0]-p[0],dy=q[1]-p[1],k=r/Math.hypot(dx,dy);return [p[0]+dx*k,p[1]+dy*k]};return (i?'L':'M')+t(a[(i+a.length-1)%a.length])+'Q'+p+' '+t(a[(i+1)%a.length])}).join('')+'Z';
+ const icons={done:'<path d="M0-19L6-7 19-5 9 4 12 17 0 11-12 17-9 4-19-5-6-7Z" stroke-width="4"/>',
+  current:'<path d="M-20-13Q-9-17-2-10V15Q-9 9-20 12ZM20-13Q9-17 2-10V15Q9 9 20 12Z" stroke-width="4"/>',
+  locked:'<rect x="-15" y="-4" width="30" height="22" rx="6" stroke="none"/><path d="M-8-4v-5a8 8 0 0116 0v5" fill="none" stroke-width="6"/>'};
+ let sel=TQPath.sel!=null&&TQPath.sel<=current?TQPath.sel:(current<n?current:n-1);
+ function draw(focus){
+  let s=`<svg shape-rendering="geometricPrecision" viewBox="0 0 390 ${height}" aria-label="Learning path">`;
+  // connectors: two isometric segments, base centre to base centre
+  for(let i=0;i<n-1;i++){const a=pos[i],b=pos[i+1],dx=b.x-a.x,dir=Math.sign(dx),run=((a.y-b.y)/S+Math.abs(dx))/2;
+   s+=`<polyline points="${pts([[a.x,a.y+D+23],[a.x+dir*run,a.y+D+23-run*S],[b.x,b.y+D+23]])}" fill="none" stroke="${i<current?'#1f7a70':'#2c313a'}" stroke-width="12" stroke-linejoin="round"/>`}
+  const R=60,RY=R*S;
+  lessons.map((l,i)=>i).reverse().forEach(i=>{
+   const {x,y}=pos[i],state=i<current?'done':i===current?'current':'locked';
+   const [top,side,ink,ring]={done:['#1f7a70','#175e56','#fff','#1f7a70'],current:['#2dd4bf','#1fa897','#06231f','#2dd4bf'],locked:['#2c313a','#23272e','#767d89','#2c313a']}[state];
+   s+=`<g class="tile ${state}" data-i="${i}" role="button" tabindex="${state==='locked'?-1:0}" aria-disabled="${state==='locked'}" aria-label="${lessons[i].title}, ${state}">
+   <g class="body"><path d="M${x-R} ${y}V${y+D}A${R} ${RY} 0 0 0 ${x+R} ${y+D}V${y}Z" fill="${side}"/>
+   <ellipse class="face" cx="${x}" cy="${y}" rx="${R}" ry="${RY}" fill="${top}"/>
+   <g transform="translate(${x} ${y})" fill="${ink}" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round">${icons[state]}</g></g></g>`});
+  // topic card on every lesson
+  lessons.forEach((l,i)=>{
+   const p=pos[i],state=i<current?'done':i===current?'current':'locked',bx=p.x+(p.x<195?30:-30),by=p.y+D+36,qs=i<5?6:8;
+   const [bg,fg]={done:['#1f7a70','#fff'],current:['#fff','#121417'],locked:['#2c313a','#c5cad3']}[state];
+   s+=`<g class="card ${state}${i===sel?' go':''}" data-i="${i}" ${state==='locked'?'':`role="button" tabindex="0" aria-label="${state==='done'?'Review':'Start'} ${l.title}"`}>
+   <rect x="${bx-104}" y="${by}" width="208" height="62" rx="12" fill="${bg}"/>
+   <text x="${bx}" y="${by+27}" font-size="17" fill="${fg}">${l.title}</text>
+   <text x="${bx}" y="${by+48}" font-size="13" fill="${fg}" opacity=".75">${l.pct.played?l.pct.pct+'%':'3 lessons'}${state==='current'?'  •  pass at 90%':''}</text></g>`});
+  {const p=pos[sel],cx=Math.min(Math.max(p.x,115),275),y=p.y-70;
+   [0,1,2].forEach(k=>{const x=cx+(k-1)*76,b=(S.best||{})[sel+'-'+k];
+    s+=`<path d="M${p.x} ${p.y-30}L${x} ${y+8}" stroke="#2dd4bf" stroke-width="4" fill="none"/><g class="br" data-l="${k}" role="button" tabindex="0" aria-label="Lesson ${k+1}: ${NAMES[k]}${b?', done':''}" style="animation-delay:${k*60}ms"><g class="body"><path d="M${x-30} ${y}v8a30 17 0 0 0 60 0v-8Z" fill="${b?'#175e56':'#a9b0ba'}"/><ellipse cx="${x}" cy="${y}" rx="30" ry="17" fill="${b?'#1f7a70':'#fff'}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="700" fill="${b?'#fff':'#121417'}">${k+1}</text></g></g>`})}
+  s+='</svg>';
+  el.innerHTML=s;
+  el.querySelectorAll('.tile:not(.locked),.card:not(.locked)').forEach(t=>act(t,()=>{sel=TQPath.sel=+t.dataset.i;draw(`.card[data-i="${sel}"]`)}));
+  el.querySelectorAll('.br').forEach(b=>act(b,()=>lesson(sel,+b.dataset.l)));
+  el.querySelectorAll('.tile.locked').forEach(t=>t.onclick=()=>{t.classList.remove('shake');t.getBoundingClientRect();t.classList.add('shake')});
+  if(focus)el.querySelector(focus).focus({preventScroll:true});
+ }
+ const act=(t,f)=>{t.onclick=f;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}};
+ draw();
+ el.querySelector('.go').scrollIntoView({block:'center'});
+}};
+// word: [pronunciation, role]
+const W={};`magandang|ma-gan-DANG|beautiful, good + linker -ng
+umaga|u-MA-ga|morning
+gabi|ga-BI|evening, night
+po|PO|politeness marker
+salamat|sa-LA-mat|thank you
+sa|SA|marker: to, at, in, for
+tulong|TU-long|help
+mo|MO|you, your
+kumusta|ku-mus-TA|how are
+ka|KA|you
+kumakain|ku-ma-KA-in|is eating
+ang|ANG|marks the focused noun
+bata|BA-ta|child
+ng|NANG|marks an object or owner
+mangga|mang-GA|mango
+pumunta|pu-mun-TA|went
+ako|a-KO|I (focus)
+palengke|pa-LENG-ke|market
+nasa|NA-sa|is at, on, in
+mesa|ME-sa|table
+libro|lib-RO|book
+bumili|bu-mi-LI|bought
+siya|SHA|he, she
+tinapay|ti-NA-pay|bread
+gusto|gus-TO|want, like
+ko|KO|I, my
+kong|KONG|ko + linker -ng
+kape|ka-PE|coffee
+matulog|ma-TU-log|to sleep
+pagod|pa-GOD|tired
+na|NA|now, already
+binasa|bi-NA-sa|read (past)
+masarap|ma-sa-RAP|delicious
+yung|YUNG|casual “the, that”
+pagkain|pag-KA-in|food
+pulang|pu-LANG|red + linker -ng
+damit|da-MIT|dress, clothes
+nasaan|NA-sa-an|where is
+banyo|BAN-yo|bathroom
+mahal|ma-HAL|expensive, love
+sapatos|sa-PA-tos|shoes
+kain|KA-in|eat
+tayo|TA-yo|we, including you
+pupunta|pu-pun-TA|will go
+kami|ka-MI|we, not you
+maynila|may-NI-la|Manila
+bukas|BU-kas|tomorrow
+magkaibigan|mag-ka-i-BI-gan|friends with each other
+naghihintay|nag-hi-hin-TAY|waiting
+iyo|i-YO|you (after sa)`.split('\n').forEach(l=>{const[w,p,r]=l.split('|');W[w]=[p,r]});
+const titles=['Greetings','Ang, ng and sa','Ako, ko and kong','Yung and ang','Kami and tayo'];
+// lesson, level, English, Tagalog (alternatives split by /), why
+const SEN=[
+[0,1,'Good morning','Magandang umaga','Maganda takes the linker -ng to join the noun it describes.'],
+[0,1,'How are you?','Kumusta ka?','Ka is the short “you” that follows the first word.'],
+[0,2,'Good evening (polite)','Magandang gabi po','Po adds respect, for elders and strangers.'],
+[0,3,'Thank you for your help','Salamat sa tulong mo/Salamat sa iyong tulong','Sa introduces what you are thankful for. Mo follows the noun.'],
+[1,2,'The child is eating a mango','Kumakain ang bata ng mangga/Kumakain ng mangga ang bata','Ang marks the doer in focus; ng marks what is eaten.'],
+[1,1,'I went to the market','Pumunta ako sa palengke','Sa marks a destination.'],
+[1,2,'The book is on the table','Nasa mesa ang libro','Nasa gives the location; ang marks the thing located.'],
+[1,3,'He bought bread','Bumili siya ng tinapay/Bumili ng tinapay siya','Ng marks an unspecified object. Siya covers he and she.'],
+[2,1,'I want coffee','Gusto ko ng kape','Gusto takes ko, not ako. Ng marks what is wanted.'],
+[2,2,'I want to sleep','Gusto kong matulog','Kong is ko plus -ng, linking to the next verb.'],
+[2,1,'I am tired now','Pagod na ako/Ako ay pagod na','Ako is the focus of a description. Na means now or already.'],
+[2,3,'I read the book','Binasa ko ang libro','An object-focus verb: the doer is ko, the book takes ang.'],
+[3,1,'The food is delicious','Masarap yung pagkain/Masarap ang pagkain','Yung is the everyday spoken stand-in for ang.'],
+[3,3,'I want the red dress','Gusto ko yung pulang damit/Gusto ko ang pulang damit','Yung points to a specific item. Pula takes -ng before the noun.'],
+[3,1,'Where is the bathroom?','Nasaan ang banyo?/Nasaan yung banyo?','Nasaan asks for a location.'],
+[3,2,'The shoes are expensive','Mahal yung sapatos/Mahal ang sapatos','The description comes first, then the topic.'],
+[4,1,'Let’s eat','Kain tayo','Tayo includes the listener.'],
+[4,3,'We (not you) will go to Manila tomorrow','Pupunta kami sa Maynila bukas/Bukas pupunta kami sa Maynila','Kami leaves the listener out. Pu- is repeated for the future.'],
+[4,2,'You and I are friends','Magkaibigan tayo','Tayo includes the person you are talking to.'],
+[4,3,'We (not you) are waiting for you','Naghihintay kami sa iyo','Kami excludes the listener; sa iyo marks who is awaited.']];
+// lesson, blank sentence, options (first is correct), why
+const GRAM=[[0,'Magandang gabi ___ (to an elder)','po|ka|na','Po shows respect.'],
+[1,'Pumunta ako ___ palengke','sa|ng|ang','Destinations take sa.'],[1,'Kumakain ___ bata ng mangga','ang|ng|sa','The focused doer takes ang.'],
+[2,'Gusto ___ matulog','kong|ko|ako','Ko links to a verb as kong.'],[2,'Pagod na ___','ako|ko|kong','Descriptions take ako.'],
+[3,'Spoken style: Masarap ___ pagkain','yung|ng|sa','Yung is casual for ang.'],
+[4,'Pupunta ___ (not you) sa Maynila','kami|tayo|ako','Kami excludes the listener.'],[4,'Kain ___! (join me)','tayo|kami|ko','Tayo includes the listener.']];
+titles.push('Everyday expressions','Sentence particles','Reactions and feelings');
+`tara|TA-ra|let’s go, come on
+sige|SI-ge|okay, go ahead
+mamaya|ma-MA-ya|later
+lang|LANG|just, only
+tsaka|tsa-KA|and, also, later
+busy|BI-zi|busy (English loan)
+pa|PA|still
+pwede|PWE-de|can, may
+ba|BA|question marker
+akong|a-KONG|ako + linker -ng
+sumama|su-ma-MA|to come along
+ganda|gan-DA|beauty
+naman|na-MAN|emphasis, contrast
+nandito|nan-DI-to|here
+pala|pa-LA|oh! (new discovery)
+umuulan|u-mu-u-LAN|raining
+daw|DAW|apparently
+hindi|hin-DI|no, not
+makakapunta|ma-ka-ka-pun-TA|will be able to go
+kasi|ka-SI|because
+dahil|DA-hil|because (more careful)
+may|MAY|have, there is
+trabaho|tra-BA-ho|work
+sayang|SA-yang|what a shame
+grabe|GRA-be|intense, wow
+medyo|MED-yo|a bit
+sana|SA-na|hopefully
+makapunta|ma-ka-pun-TA|able to go`.split('\n').forEach(l=>{const[w,p,r]=l.split('|');W[w]=[p,r]});
+SEN.push(...`5|1|Come on, let’s eat!|Tara, kain tayo!|Tara invites; tayo includes the listener.
+5|1|Okay, later then|Sige, mamaya na lang|Na lang settles on a fallback.
+5|2|Not now, I’m still busy|Tsaka na, busy pa ako|Tsaka na means “some other time”. Busy is normal Taglish.
+5|3|Can I come too? (casual)|Pwede ba akong sumama?/Pwede ba ako sumama?|Ba makes the question; akong links to the verb.
+6|1|That’s so beautiful!|Ang ganda naman!|Naman adds feeling, not new information.
+6|2|Oh, you’re here!|Nandito ka pala!|Pala shows you just found out.
+6|2|It’s raining, apparently|Umuulan daw|Daw says someone else told you.
+6|3|I can’t go because I have work|Hindi ako makakapunta kasi may trabaho ako/Hindi ako makakapunta dahil may trabaho ako|Kasi is conversational; dahil is a bit more careful.
+7|1|Aw, what a shame|Sayang naman|Sayang is for a missed chance or waste.
+7|1|Wow, that’s a bit much!|Grabe naman!|Can be amazement or complaint, depending on voice.
+7|2|I’m a bit tired|Medyo pagod ako|Medyo softens a description.
+7|3|I hope you can go|Sana makapunta ka|Sana expresses a hope.`.split('\n').map(l=>{const a=l.split('|');return[+a[0],+a[1],a[2],a[3],a[4]]}));
+// lesson, question, options (first correct), why, text to speak
+GRAM.push([5,'Your friend got promoted. What sounds natural?','Naks!|Paalam|Tubig','Naks is playful admiration between friends.','Naks!'],
+[5,'When would you say “Tara na!”?','Your group is ready to leave|You are saying sorry|You are declining food','Tara na urges people to get going.','Tara na!'],
+[5,'___ na, may ginagawa pa ako.','Tsaka|Naks|Daw','Tsaka na puts it off.'],
+[6,'Hindi ako makakapunta ___ may trabaho ako.','kasi|pala|ba','Kasi gives the reason.'],
+[6,'What is the tone of “Ikaw ha!” said with a grin?','Playful|Polite|Frustrated','It teases. With a flat voice it can sound like a warning.','Ikaw ha!'],
+[6,'Masakit ___ ang ulo niya. (you were told)','daw|pala|ba','Daw passes on what you heard.'],
+[7,'What is the tone of “Kaya mo yan!”?','Encouraging|Frustrated|Surprised','It means “you can do it”.','Kaya mo yan!'],
+[7,'What is the tone of “Ano ba?!” said sharply?','Frustrated|Polite|Encouraging','It can be rude with elders or at work.','Ano ba?!'],
+[7,'Your friend just missed the last ticket. You say:','Sayang naman.|Ayos!|Naks!','Sayang fits a missed chance.','Sayang naman.']);
+// term|say|meaning|register and tone|use and caution|example|English|category
+const LIB=`Tsaka|tsa-KA|and, also; later|casual|Adds an item. “Tsaka na” puts something off.|Kape tsaka tinapay.|Coffee and bread.|Everyday
+Sige|SI-ge|okay, go ahead|casual, neutral|Agreeing or saying bye. Add po with elders.|Sige po, salamat.|Okay, thank you.|Everyday
+Sige na|SI-ge NA|go on, please|casual, coaxing|Pushing can feel insistent.|Sige na, sama ka.|Go on, come along.|Everyday
+Tara|TA-ra|let’s go|casual|For friends and family.|Tara na!|Let’s go now!|Everyday
+Pwede|PWE-de|can, allowed|neutral|Requests and permission.|Pwede po ba?|May I?|Everyday
+Ewan|E-wan|dunno|casual|Can sound dismissive.|Ewan ko.|I don’t know.|Everyday
+Oo nga|O-o NGA|yes, true|casual|Agreeing with a point.|Oo nga, ang init.|True, it’s hot.|Everyday
+Naks|NAKS|wow, look at you|slang, playful|Praise among friends; can tease.|Naks naman!|Look at you!|Slang
+Ayos|A-yos|good, sorted|casual|Approval. Too relaxed for formal replies.|Ayos ’yan!|That’s great!|Slang
+Ikaw naman|i-KAW na-MAN|oh, you!|casual|Modest or teasing reply to praise or a tease.|Ikaw naman, nahiya ako.|Oh you, I’m shy now.|Slang
+Grabe|GRA-be|wow, too much|casual|Praise, shock or complaint; voice decides.|Grabe ang traffic!|The traffic is insane!|Reactions
+Sayang|SA-yang|what a shame|neutral|Missed chance or waste.|Sayang naman.|What a pity.|Reactions
+Kilig|KI-lig|romantic thrill|casual|Butterflies over a crush or love scene.|Kinikilig ako!|I’m giddy!|Reactions
+Talaga|ta-la-GA|really|neutral|As a reply it can sound doubtful.|Talaga?|Really?|Reactions
+Ano ba|a-NO BA|come on! what?|frustrated or playful|Sharp tone is rude to elders.|Ano ba ’yan!|Oh, come on!|Reactions
+Naman|na-MAN|emphasis, contrast, softening|neutral|Follows the first word. Can add complaint.|Ang ganda naman!|So beautiful!|Particles
+Nga|NGA|emphasis, confirmation|neutral|Softens requests; sharp voice sounds annoyed.|Ikaw nga!|It is you!|Particles
+Pala|pa-LA|oh, so...|neutral|Something you just learned.|Ay, ganun pala!|Oh, so that’s it!|Particles
+Kasi|ka-SI|because|casual|Reasons and excuses.|Gutom kasi ako.|I’m hungry, that’s why.|Particles
+Ba|BA|question marker|neutral|Turns a statement into a yes/no question.|Kumain ka na ba?|Have you eaten?|Particles
+Lang|LANG|just|neutral|Softens or limits.|Tingin lang po.|Just looking.|Particles
+Daw / raw|DAW / RAW|reportedly|neutral|Raw usually follows a vowel, w or y; speakers vary.|Uuwi raw siya.|He’s going home, I hear.|Particles
+Diba|di-BA|right?|casual|Also written “’di ba”.|Ang saya, ’di ba?|Fun, right?|Particles
+Sana|SA-na|hopefully|neutral|Wishes.|Sana all.|If only everyone had that (slang).|Particles
+Medyo|MED-yo|a bit|neutral|Softens a complaint.|Medyo mahal.|A bit pricey.|Particles
+Kaya|ka-YA / ka-YA’|can; so; I wonder|neutral|Stress and position change the meaning.|Kaya mo ’yan.|You can do it.|Particles`.split('\n').map(l=>l.split('|'));
+const VS=[['Tsaka / at','Tsaka is chatty; at suits writing and joins neatly.'],['Kasi / dahil','Kasi can follow a word (Pagod kasi ako). Dahil introduces the reason and suits careful speech.'],['Naman / nga','Nga confirms. Naman contrasts or softens.'],['Pala / talaga','Pala: I just found out. Talaga: it is really so.'],['Lang / lamang','Lang in speech; lamang in formal writing.'],['Daw / raw','Same meaning; the sound before it guides the choice.'],['Sige / tara','Sige agrees. Tara invites.'],['Pwede / maaari','Pwede is everyday; maaari is formal.']];
+const TALK=[['A: Tara, kain tayo!|B: Tsaka na, may ginagawa pa ako.|A: Sige, mamaya na lang.','A: Come on, let’s eat! B: Later, I’m still doing something. A: Okay, later then.','Tara invites, tsaka na declines without a flat no, and na lang accepts the fallback. Politer: “Mamaya na lang po.”'],['A: Uy, na-promote ka raw!|B: Oo, kahapon lang.|A: Naks naman! Libre mo ako!','A: Hey, I heard you got promoted! B: Yes, just yesterday. A: Look at you! Your treat!','Raw marks hearsay, lang stresses how recent, and asking for a treat is friendly teasing. Formal: “Congratulations po.”']];
+const KEY='tagalogQuestV16',today=()=>new Date().toLocaleDateString('en-CA');
+let S={xp:0,done:0,level:2,up:0,down:0,streak:0,last:'',seq:0,flags:{},miss:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const norm=t=>t.toLowerCase().replace(/[^a-zñ ]/g,' ').replace(/\s+/g,' ').trim();
+const words=t=>norm(t).split(' ');
+const say=t=>{if(!window.speechSynthesis){alertLine('Audio isn’t available in this browser.');return}
+ const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().find(v=>/^(fil|tl)/i.test(v.lang));u.lang='fil-PH';u.rate=.78;if(v)u.voice=v;else alertLine('No Filipino voice found, so the accent may be off.');speechSynthesis.cancel();speechSynthesis.speak(u)};
+const alertLine=t=>{const n=$('#note');if(n)n.textContent=t};
+const nameOf=id=>{const[k,i]=id.split(':');return k==='s'?SEN[i][2]:k==='g'?GRAM[i][1]:titles[i]+' word match'};
+let queue=[],Q=null,total=0,finish=null;
+const NAMES=['Words','Sentences','Challenge'];
+let run=null;
+const lessonsOf=c=>{const sen=SEN.map((x,i)=>x[0]===c?'s:'+i:null).filter(Boolean),gr=GRAM.map((x,i)=>x[0]===c?'g:'+i:null).filter(Boolean);
+ return [['m:'+c,...sen.slice(0,2)],sen,[...gr,...sen.slice(2)]]};
+const courseScore=c=>{const b=[0,1,2].map(l=>(S.best||{})[c+'-'+l]).filter(Boolean),n=b.reduce((a,x)=>a+x.count,0);
+ return {played:b.length,pct:n?Math.floor(b.reduce((a,x)=>a+x.right,0)/n*100):0}};
+function lesson(c,l){
+ const key=c+'-'+l,base=lessonsOf(c)[l],again=Object.keys(S.redo||{}).filter(id=>S.redo[id]!==key&&!base.includes(id)).slice(0,3);
+ run={c,key,base:new Set(base),seen:new Set(),right:0,count:0};
+ const p=$('#play');p.hidden=false;p.innerHTML=`<div class="load" role="status"><i></i><h2>${titles[c]}</h2><p>Lesson ${l+1}: ${NAMES[l]}</p></div>`;
+ setTimeout(()=>start([...mix(base),...again],()=>{
+  S.best=S.best||{};const old=S.best[key];
+  if(run.count&&(!old||run.right/run.count>=old.right/old.count))S.best[key]={right:run.right,count:run.count};
+  const sc=courseScore(c);if(c===S.done&&sc.played===3&&sc.pct>=90){S.done++;run.unlocked=true}
+  run.msg=`This lesson: ${run.right} of ${run.count}. Course score: ${sc.pct}%.`+(c<S.done?' Next course unlocked.':sc.played===3?' Replay a lesson to reach 90%.':'')}),900)}
+function session(lesson){
+ run=null;
+ const ids=(a,k)=>a.map((x,i)=>[x,k+':'+i]).filter(([x])=>lesson==null||x[0]===lesson).map(x=>x[1]);
+ const sen=mix(ids(SEN,'s')).sort((a,b)=>{const score=id=>Math.abs(SEN[id.slice(2)][1]-S.level)-(S.miss[id]||0);return score(a)-score(b)}).slice(0,4);
+ const l=lesson??Math.floor(Math.random()*titles.length);
+ start(mix([...sen,...mix(ids(GRAM,'g')).slice(0,lesson>=5?3:1),'m:'+l]),lesson===S.done?()=>{S.done++}:null)}
+function start(list,done){queue=list;total=list.length;finish=done;$('#play').hidden=false;next()}
+function close(){
+ $('#play').hidden=true;window.speechSynthesis&&speechSynthesis.cancel();show()}
+function next(){
+ const due=Object.keys(S.flags).find(id=>S.flags[id]<=S.seq&&id!==Q?.id&&!queue.includes(id));
+ if(due&&queue.length){queue.unshift(due);total++}
+ const id=queue.shift();
+ if(!id){if(finish){finish();finish=null}
+  if(S.last!==today()){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===y.toLocaleDateString('en-CA')?S.streak+1:1;S.last=today()}
+  save();$('#play').innerHTML=`<div class="box"><h2>Lesson complete</h2><p>${run?.msg||''}</p><p>${S.xp} XP · ${S.streak} day streak</p><button class="btn" id="ok">Continue</button></div>`;$('#ok').onclick=()=>{if(run)TQPath.sel=run.unlocked?null:run.c;run=null;close()};return}
+ const[k,i]=id.split(':');Q={id,k,i:+i,flagged:false};S.seq++;save();draw()}
+function draw(){
+ const{k,i}=Q;let title,body='';
+ if(k==='s'){const s=SEN[i];Q.answers=s[3].split('/');Q.type=S.level>=3?'type':'build';
+  title=(Q.type==='type'?'Type it in Tagalog: ':'Build the sentence: ')+s[2];
+  if(Q.type==='type')body='<input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your Tagalog answer" placeholder="Type in Tagalog">';
+  else body='<div id="built" class="row line"></div><div id="bank" class="row">'+mix([...words(Q.answers[0]),...mix(['ang','ng','ko','ako','tayo','sa'].filter(w=>!words(Q.answers[0]).includes(w))).slice(0,2)]).map(w=>`<button class="tile-w">${w}</button>`).join('')+'</div>'}
+ else if(k==='g'){const g=GRAM[i],o=g[2].split('|');Q.type='pick';Q.answers=[o[0]];title=g[1];body='<div class="row">'+mix(o).map(w=>`<button class="tile-w opt">${w}</button>`).join('')+'</div>'}
+ else{Q.type='match';const ws=mix([...new Set(SEN.filter(s=>s[0]===i).flatMap(s=>words(s[3].split('/')[0])))]).slice(0,4);Q.left=4;title='Match each word to its meaning';
+  body='<div class="pairs"><div>'+ws.map(w=>`<button class="tile-w" data-a="${w}">${w}</button>`).join('')+'</div><div>'+mix(ws).map(w=>`<button class="tile-w" data-b="${w}">${W[w][1]}</button>`).join('')+'</div></div>'}
+ $('#play').innerHTML=`<div class="box"><div class="top"><button id="quit" aria-label="Quit lesson">✕</button><progress max="${total}" value="${total-queue.length-1}"></progress><span>Level ${S.level}</span></div>
+ <h2>${title}</h2>${body}<div id="fb" role="status"></div><p id="note"></p>
+ <div class="row"><button id="flag" class="ghost"></button>${Q.type==='match'?'':'<button id="check" class="btn">Check</button>'}</div></div>`;
+ $('#quit').onclick=close;
+ const flagText=()=>$('#flag').textContent=S.flags[Q.id]!=null?'⚑ Unflag':'⚑ Found this hard';flagText();
+ $('#flag').onclick=()=>{if(S.flags[Q.id]!=null)delete S.flags[Q.id];else{S.flags[Q.id]=S.seq+3;Q.flagged=true}save();flagText()};
+ const p=$('#play');
+ p.querySelectorAll('#bank button').forEach(b=>b.onclick=()=>{if(Q.graded)return;b.disabled=true;const c=b.cloneNode(true);c.disabled=false;c.onclick=()=>{if(Q.graded)return;c.remove();b.disabled=false};$('#built').append(c)});
+ p.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{p.querySelectorAll('.opt').forEach(x=>x.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed','true')});
+ let pick=null,wrong=false;
+ p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{pick&&pick.removeAttribute('aria-pressed');pick=b;b.setAttribute('aria-pressed','true');say(b.dataset.a)});
+ p.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{if(!pick)return;if(pick.dataset.a===b.dataset.b){b.disabled=pick.disabled=true;[b,pick].forEach(x=>{x.removeAttribute('aria-pressed');x.classList.add('hit')});pick=null;alertLine('');if(!--Q.left)setTimeout(()=>{if(Q&&!Q.graded)grade(!wrong)},600)}else{wrong=true;[b,pick].forEach(x=>{x.classList.remove('no');x.offsetWidth;x.classList.add('no');setTimeout(()=>x.classList.remove('no'),450)});alertLine('Not a match, try again.')}});
+ if(Q.type!=='match')$('#check').onclick=check;
+ const inp=$('#in');if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}}}}
+function check(){
+ if(Q.graded)return next();
+ const got=Q.type==='type'?$('#in').value:Q.type==='build'?[...$('#built').children].map(x=>x.textContent).join(' '):$('.opt[aria-pressed]')?.textContent||'';
+ if(!norm(got))return alertLine('Answer first.');
+ grade(Q.answers.some(a=>norm(a)===norm(got)))}
+function grade(ok){
+ Q.graded=true;S.xp+=ok?10:2;
+ S.redo=S.redo||{};const here=run?run.key:'practice';
+ if(!ok)S.redo[Q.id]=here;else if(S.redo[Q.id]!==here)delete S.redo[Q.id];
+ if(run&&run.base.has(Q.id)&&!run.seen.has(Q.id)){run.seen.add(Q.id);run.count++;if(ok)run.right++}
+ document.querySelectorAll('#in,#built,.opt[aria-pressed=true]').forEach(x=>x.classList.add(ok?'yes':'no'));
+ if(ok){S.up++;S.down=0;if(S.up>=2){S.level=Math.min(4,S.level+1);S.up=0}if(!Q.flagged)delete S.flags[Q.id];if(S.miss[Q.id])S.miss[Q.id]--}
+ else{S.down++;S.up=0;if(S.down>=2){S.level=Math.max(1,S.level-1);S.down=0}S.miss[Q.id]=(S.miss[Q.id]||0)+1}
+ save();
+ let h=`<h3 class="${ok?'good':'bad'}">${ok?'Correct':Q.type==='match'?'Matched, with some misses':'Not quite'}</h3>`,full='';
+ if(Q.k==='s'){full=Q.answers[0];h+=`<p>${SEN[Q.i][4]}</p>`}
+ if(Q.k==='g'){full=!GRAM[Q.i][1].includes('___')?GRAM[Q.i][4]:GRAM[Q.i][1].replace(/^Spoken style: |\s*\(.*?\)/g,'').replace('___',Q.answers[0]);h+=`<p>${GRAM[Q.i][3]}</p>`}
+ if(full)h=h.replace('</h3>',`</h3><div class="row"><button id="spk" class="ghost" aria-label="Hear the sentence">🔊</button>${words(full).map(w=>`<button class="tile-w word">${w}</button>`).join('')}</div><i>${words(full).map(w=>W[w]?.[0]||w).join(' ')}</i>`);
+ $('#fb').innerHTML=h;alertLine('');
+ if(full){$('#spk').onclick=()=>say(full);$('#fb').querySelectorAll('.word').forEach(b=>b.onclick=()=>{const w=b.textContent;alertLine(W[w]?`${w}: ${W[w][0]} · ${W[w][1]}`:w);say(w)})}
+ const i=$('#in');if(i)i.readOnly=true;
+ let c=$('#check');if(!c){c=document.createElement('button');c.id='check';c.className='btn';$('#flag').after(c)}
+ c.textContent='Continue';c.onclick=next;c.focus()}
+function show(){
+ $('#lvl').textContent=S.level+' of 4';$('#done').textContent=S.done+' of '+titles.length;$('#xp').textContent=S.xp;$('#st').textContent=S.streak;
+ TQPath.render($('#path'),titles.map((title,i)=>({title,pct:courseScore(i)})),S.done,()=>{})}
+const tabs=[['Home','#9aa1ad','M3 11L12 3l9 8v10h-6v-6H9v6H3z'],['Practice','#9aa1ad','M2 9h3V6h4v5h6V6h4v3h3v6h-3v3h-4v-5H9v5H5v-3H2z'],['Review','#9aa1ad','M5 3h14l-3 5 3 5H7v8H5z'],['Grammar','#9aa1ad','M2 5q5-2 9 1v14q-4-3-9-1zM22 5q-5-2-9 1v14q4-3 9-1z'],['Real-Life','#9aa1ad','M3 4h18v13H9l-6 4z'],['Usap','#9aa1ad','M2 3h14v10H8l-6 4zM18 8h4v13l-5-4H9v-2h9z']];
+const nav=$('nav'),page=$('#page');
+nav.innerHTML=tabs.map(([n,c,d])=>`<button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="${c}"/></svg>${n}</button>`).join('');
+function go(t){
+ [...nav.children].forEach((b,j)=>j===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('#path').hidden=$('header').hidden=t>0;page.hidden=!t;scrollTo(0,0);
+ if(!t)return show();
+ let h=`<h1>${tabs[t][0]}</h1>`;
+ if(t===1)h+='<p>A mixed set from every lesson, matched to your level.</p><button class="btn" id="mixed">Start practice</button>';
+ if(t===2){const f=Object.keys(S.flags);h+=f.length?f.map(id=>`<p>${nameOf(id)} <button class="ghost" data-u="${id}">Unflag</button></p>`).join('')+'<button class="btn" id="rev">Practise flagged</button>':'<p>Nothing flagged. Tap “Found this hard” during a lesson to save a question here.</p>'}
+ if(t===3)h+=[['Ang, ng, sa','Ang marks the noun in focus. Ng marks an object or owner. Sa marks a place, direction or recipient.'],['Ako, ko, kong','Ako is the focus: Pagod ako. Ko is the owner or doer: Gusto ko. Kong links ko to the next word: Gusto kong matulog.'],['Yung and ang','Yung is casual speech for “the” or “that”. Ang suits writing and formal speech.'],['Kami and tayo','Kami leaves the listener out. Tayo includes them.'],['Verbs','Tagalog verbs change shape for focus and time: kumain (ate), kumakain (is eating), kakain (will eat).']].map(([a,b])=>`<h3>${a}</h3><p>${b}</p>`).join('');
+ page.innerHTML=h;
+ page.querySelector('#mixed')?.addEventListener('click',()=>session(null));
+ page.querySelector('#rev')?.addEventListener('click',()=>start(Object.keys(S.flags),null));
+ page.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{delete S.flags[b.dataset.u];save();go(2)})}
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function keep(t){S.saved=[...new Set([...(S.saved||[]),t])];save()}
+function real(cat){
+ const cats=['Everyday','Slang','Particles','Reactions','Conversations','Compare','Saved'];
+ let h='<h1>Real-Life Tagalog</h1><p>Exercises are courses 6 to 8 on the Home path.</p><div class="row">'+[5,6,7].map(i=>`<button class="btn" data-l="${i}">${titles[i]}</button>`).join('')+'</div><div class="row">'+cats.map(c=>`<button class="tile-w" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')+'</div>';
+ if(cat==='Conversations')h+=TALK.map(([a,en,why])=>a.split('|').map(x=>`<p><b>${x}</b> <button class="ghost" data-say="${x.slice(3)}" aria-label="Hear">🔊</button></p>`).join('')+`<p><i>${en}</i></p><p>${why}</p><hr>`).join('');
+ else if(cat==='Compare')h+=VS.map(([a,b])=>`<h3>${a}</h3><p>${b}</p>`).join('');
+ else if(cat==='Saved')h+=(S.saved||[]).map(t=>`<p>${esc(t)} <button class="ghost" data-say="${esc(t)}" aria-label="Hear">🔊</button></p>`).join('')||'<p>Nothing saved yet.</p>';
+ else h+=LIB.filter(x=>x[7]===cat).map(([t,p,m,r,u,e,en])=>`<details><summary><b>${t}</b>: ${m}</summary><p><i>${p}</i> · ${r}</p><p>${u}</p><p><b>${e}</b><br>${en}</p><button class="ghost" data-say="${e}">🔊 Hear</button> <button class="ghost" data-keep="${e}">Save</button></details>`).join('');
+ page.innerHTML=h+'<p id="note">Browser audio may not pronounce Filipino accurately.</p>';
+ page.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(+b.dataset.l<=S.done){TQPath.sel=+b.dataset.l;go(0)}else $('#note').textContent='Unlock this course on the Home path first.'});
+ page.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>real(b.dataset.c));
+ page.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+ page.querySelectorAll('[data-keep]').forEach(b=>b.onclick=()=>{keep(b.dataset.keep);b.textContent='Saved'})}
+// Usap Tayo
+const TOPICS=[['Friends','Introducing yourself','Your day','Food','Making plans'],['Restaurant','Market','Asking directions','Family','Meeting someone'],['Telling a story','Opinions','Making an excuse','Advice','Work'],['A misunderstanding','Feelings','Hypotheticals']];
+const OPEN=['Uy! Kumusta ka? Anong ginawa mo kahapon?','Magandang araw po! Ano po ang hanap ninyo?','Uy, may kuwento ka ba? Ano’ng nangyari sa’yo?','Teka, parang may hindi tayo pagkakaintindihan. Ano’ng nangyari?'];
+let C=null,sample=null;
+const aiReady=(window.claude?.use?claude.use('sample'):Promise.resolve(null)).then(x=>sample=x).catch(()=>null);
+const level=()=>+(S.pickLv||0)||S.chatLv||1;
+function usap(){
+ if(!C){const o=(a,v)=>a.map(([k,n])=>`<option value="${k}" ${String(v)===String(k)?'selected':''}>${n}</option>`).join('');
+  page.innerHTML=`<h1>Usap Tayo!</h1><p>${sample?'Chat freely in Tagalog, Taglish or English. AI replies use your Claude usage allowance.':'<b>Offline practice, not AI.</b> No scoring or real replies here; compare your answer with a model one.'}</p>
+  <p><label>Difficulty <select id="lv">${o([[0,'Auto'],[1,'1 Everyday'],[2,'2 Real life'],[3,'3 Natural'],[4,'4 Advanced']],S.pickLv||0)}</select></label></p>
+  <p><label>Topic <select id="tp"></select></label></p>
+  <p><label>Feedback <select id="fm">${o([[1,'Every message'],[5,'Every 5 messages'],[99,'At the end']],S.fm||1)}</select></label></p><button class="btn" id="begin">Start chat</button>
+  ${S.chat?'<p><button class="ghost" id="resume">Resume last chat</button></p>':''}`;
+  const fill=()=>$('#tp').innerHTML=TOPICS[level()-1].map(t=>`<option>${t}</option>`).join('');fill();
+  $('#lv').onchange=e=>{S.pickLv=+e.target.value;save();fill()};
+  $('#begin').onclick=()=>{S.fm=+$('#fm').value;C={topic:$('#tp').value,turns:[],msgs:[{ai:1,t:OPEN[level()-1]}]};S.chat=C;save();usap();const chat=C;if(sample){sample(`Write only the opening message, in casual natural Tagalog, of a role-play chat about "${chat.topic}" for a learner at level ${level()} of 4. Use po if the role calls for it.`,{cache:false}).then(r=>{if(chat.msgs.length===1)chat.msgs[0].t=r.text.trim()}).catch(()=>{}).finally(()=>{save();if(C===chat&&!sending&&!page.hidden&&$('#send')&&!$('#say').value)usap()})}};
+  if(S.chat)$('#resume').onclick=()=>{C=S.chat;usap()};return}
+ const shown=i=>C.done||(S.fm||1)===1||((S.fm===5)&&i<Math.floor(C.turns.length/5)*5);
+ let n=-1;
+ page.innerHTML=`<h2>${esc(C.topic)}</h2><div class="chat">`+C.msgs.map(m=>{
+  if(m.ai)return `<div class="bub">${m.t.split(' ').map(w=>`<span class="w">${esc(w)}</span>`).join(' ')}${m.en?`<details><summary>English</summary>${esc(m.en)}</details>`:''}<button class="ghost" data-say="${esc(m.t)}" aria-label="Hear">🔊</button></div>`;
+  const i=++n,f=C.turns[i];let h=`<div class="bub me">${esc(m.t)}</div>`;
+  if(f&&shown(i))h+=`<details class="fb"><summary>${f.score}/100 · fluency +${f.bonus}/20 · ${f.score+f.bonus} XP</summary>${[['Done well',f.good],['To improve',f.improve],['Natural Tagalog',f.tagalog],['Taglish',f.taglish],['Why',f.why],['Say it',f.pron]].map(([a,b])=>`<p><b>${a}:</b> ${esc(b)}</p>`).join('')}<button class="ghost" data-say="${esc(f.tagalog)}">🔊 Hear</button> <button class="ghost" data-keep="${esc(f.tagalog)}">Save</button> <button class="ghost" data-keep="Hard: ${esc(f.tagalog)}">⚑ Hard</button></details>`;
+  return h}).join('')+`</div><p id="note" role="status">Tap any Tagalog word for its meaning.</p>
+  ${C.done?report():`<div class="row"><input id="say" aria-label="Your message" placeholder="Type your reply"><button class="btn" id="send">Send</button></div>${C.turns.length>=10?'<p>10 messages in. Ready for your summary?</p>':''}<button class="ghost" id="end">End and summarise</button>`} <button class="ghost" id="again">New chat</button>`;
+ page.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+ page.querySelectorAll('[data-keep]').forEach(b=>b.onclick=()=>{keep(b.dataset.keep);b.textContent='Saved'});
+ page.querySelectorAll('.w').forEach(e=>e.onclick=async()=>{const w=norm(e.textContent),note=$('#note');if(W[w])return note.textContent=`${w}: ${W[w][0]} · ${W[w][1]}`;if(!sample)return note.textContent='No offline entry for this word.';note.textContent='Looking up…';try{note.textContent=(await sample(`In one short line, give the meaning, grammar role and stressed pronunciation of the word "${w}" in this Tagalog sentence: ${e.parentElement.firstChild.parentElement.textContent}`)).text}catch(x){note.textContent='Lookup failed. Try again.'}});
+ $('#again').onclick=()=>{C=null;usap()};
+ if(!C.done){$('#end').onclick=()=>{C.done=1;save();usap()};$('#send').onclick=send;$('#say').onkeydown=e=>{if(e.key==='Enter')send()}}}
+let sending=false;
+const OFF=['Ah, talaga? Kuwento ka pa!','Sige. Bakit naman?','Ayos! Tapos, ano ang nangyari?','Oo nga. Ikaw, ano sa tingin mo?'];
+async function send(){
+ const chat=C,box=$('#say'),t=box.value.trim();if(!t||sending)return;
+ sending=true;$('#send').disabled=true;box.value='';
+ const mine=document.createElement('div'),wait=document.createElement('div');mine.className='bub me';mine.textContent=t;wait.className='bub';wait.textContent='Typing…';
+ $('.chat').append(mine,wait);wait.scrollIntoView({block:'center'});
+ let error='';
+ await Promise.race([aiReady,new Promise(r=>setTimeout(r,8000))]);
+ if(!sample)chat.msgs.push({t},{ai:1,t:OFF[chat.msgs.filter(m=>!m.ai).length%OFF.length],en:'Scripted reply, not AI. Your message was not scored.'});
+ else{const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),45000);
+  const lv=level(),hist=chat.msgs.map(m=>(m.ai?'Partner: ':'Learner: ')+m.t).join('\n');
+  try{const r=await sample.json(`You are a warm Filipino chat partner and Tagalog tutor. Topic: ${chat.topic}. Level ${lv} of 4 (${lv<2?'short simple messages, give a vocabulary hint':lv<3?'everyday situations':'longer questions, richer natural expressions'}). Use contemporary conversational Tagalog, with po for elders or strangers.
+Chat so far:
+${hist}
+Learner: ${t}
+Score only the last learner message by meaning. Accept valid variants and Taglish; ignore harmless typos; loanwords are not code-switching. Do not favour pure Tagalog in the base scores. communication 0-30, grammar 0-25, naturalness 0-20, vocabulary 0-15, context 0-10, bonus 0-20 (natural full Tagalog 20, natural Taglish partial, mostly English 0).
+Reply with only JSON: {"reply":"","reply_en":"","communication":0,"grammar":0,"naturalness":0,"vocabulary":0,"context":0,"bonus":0,"usage":"tagalog|taglish|english","good":"","improve":"","tagalog":"","taglish":"","why":"","pron":"","mistake":"short grammar label or empty","new":["expressions you introduced"]}`,{cache:false,signal:stop.signal});
+  const num=(v,max)=>Math.max(0,Math.min(max,Math.round(+v)||0));
+  const parts=[num(r.communication,30),num(r.grammar,25),num(r.naturalness,20),num(r.vocabulary,15),num(r.context,10)];
+  const f={...r,parts,score:parts.reduce((a,b)=>a+b),bonus:num(r.bonus,20)};
+  chat.turns.push(f);chat.msgs.push({t},{ai:1,t:String(r.reply),en:String(r.reply_en)});S.xp+=f.score+f.bonus;
+  const last=(S.scores=[...(S.scores||[]),f.score].slice(-5));
+  if(last.length===5&&!S.pickLv){const a=last.reduce((x,y)=>x+y)/5,l=S.chatLv||1;if(a>85&&l<4){S.chatLv=l+1;S.scores=[]}if(a<60&&l>1){S.chatLv=l-1;S.scores=[]}}}
+  catch(e){error=e?.code||e?.name||'error'}finally{clearTimeout(timer)}}
+ sending=false;save();
+ if(C!==chat||page.hidden||!$('#send'))return;
+ if(error){mine.remove();wait.remove();$('#send').disabled=false;$('#say').value=t;$('#note').textContent=`No reply (${error}). Your message is still in the box. Tap Send to retry.`;return}
+ usap();$('.chat').lastElementChild?.scrollIntoView({block:'center'})}
+function report(){
+ const T=C.turns,n=T.length;if(!n)return '<h3>Session ended</h3><p>No scored messages.</p>';
+ const avg=i=>Math.round(T.reduce((a,f)=>a+f.parts[i],0)/n/[30,25,20,15,10][i]*100),names=['Communication','Grammar','Naturalness','Vocabulary','Context'],v=names.map((_,i)=>avg(i));
+ const pct=u=>Math.round(T.filter(f=>f.usage===u).length/n*100),miss={};T.forEach(f=>f.mistake&&(miss[f.mistake]=(miss[f.mistake]||0)+1));
+ const top=Object.entries(miss).sort((a,b)=>b[1]-a[1]);
+ return `<h3>Session complete: ${Math.round(T.reduce((a,f)=>a+f.score,0)/n)}/100</h3>${names.map((a,i)=>`<p>${a}: ${v[i]}%</p>`).join('')}<p>Tagalog ${pct('tagalog')}% · Taglish ${pct('taglish')}% · English ${pct('english')}%</p><p>Strongest: ${names[v.indexOf(Math.max(...v))]}. Work on: ${names[v.indexOf(Math.min(...v))]}.</p><p>New expressions: ${esc([...new Set(T.flatMap(f=>f.new||[]))].join(', ')||'none')}</p><p>Mistakes: ${esc(top.map(([a,b])=>a+' ×'+b).join(', ')||'none')}</p><p>Study next: ${esc(top[0]?.[0]||'keep chatting at a higher level')}</p><p>XP earned: ${T.reduce((a,f)=>a+f.score+f.bonus,0)}</p>`}
+const baseGo=go;
+go=t=>{baseGo(t);if(t===4)real('Everyday');if(t===5){usap();aiReady.then(()=>{if(!C&&!page.hidden&&$('#begin'))usap()})}};
+[...nav.children].forEach((b,i)=>b.onclick=()=>go(i));
+go(0);
+</script></body></html>
